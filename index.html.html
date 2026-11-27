@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d2b">
+<title>Saqib Cricinfo Live Scoreboard</title>
+<style>
+:root{--green:#123d2b;--green2:#1b6242;--lime:#b7efc5;--gold:#ffd54a;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3ef;color:#14251c;font-family:Arial,sans-serif}
+header{background:var(--green);color:white;text-align:center;padding:14px 10px;font-weight:800;letter-spacing:1px}
+main{max-width:760px;margin:14px auto;padding:0 12px}
+.score{background:linear-gradient(145deg,#123d2b,#1d6847);color:white;border-radius:18px;padding:22px 16px;text-align:center;box-shadow:0 8px 22px #102d2030}
+.live{display:inline-block;background:#e53935;color:white;padding:5px 12px;border-radius:30px;font-weight:800;font-size:12px;letter-spacing:1px}
+.teams{font-size:clamp(18px,5vw,28px);font-weight:900;margin:15px 0 10px;overflow-wrap:anywhere}
+.scoreline{font-size:clamp(38px,12vw,66px);font-weight:900;line-height:1.1;margin:8px 0}
+.overs{font-size:clamp(17px,5vw,24px);font-weight:800;color:var(--lime)}
+.target{font-size:18px;margin:12px 0}
+.last{display:inline-block;background:#fff;color:var(--green);font-weight:900;border-radius:10px;padding:8px 16px;margin-top:5px}
+.footer{margin-top:18px;padding-top:12px;border-top:1px solid #ffffff55;font-weight:900;letter-spacing:1px}
+.panel{background:white;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 3px 14px #0000000d}
+h2{font-size:18px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+input{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:10px;font-size:16px;background:#fbfdfb}
+button{border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:800;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:12px}
+.secondary{background:#e4eee7;color:var(--green)}
+.ballrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.ballrow button{padding:11px 3px;background:#e4eee7;color:var(--green)}
+.ballrow button.active{background:var(--green);color:white}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.note{font-size:12px;color:#53645a;line-height:1.5;margin:10px 2px}
+.hidden{display:none!important}
+body.display-only{background:#071a11}
+body.display-only main{max-width:none;margin:0;padding:0}
+body.display-only .score{min-height:100vh;border-radius:0;display:flex;flex-direction:column;justify-content:center;box-shadow:none}
+body.display-only header,body.display-only .panel,body.display-only .note{display:none!important}
+body.display-only .teams{font-size:clamp(24px,7vw,48px)}
+body.display-only .scoreline{font-size:clamp(58px,17vw,110px)}
+body.display-only .overs{font-size:clamp(24px,7vw,40px)}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.ballrow button{font-size:13px}}
+</style>
+</head>
+<body>
+<header>SAQIB CRICINFO • LIVE SCOREBOARD</header>
+<main>
+<section class="score" aria-live="polite">
+  <div class="live">● LIVE SCORE</div>
+  <div class="teams"><span id="teamAshow">PAKISTAN</span> 🇵🇰 <span style="color:#b7efc5">VS</span> 🇧🇩 <span id="teamBshow">BANGLADESH</span></div>
+  <div class="scoreline"><span id="shortTeam">PAK</span> <span id="runsShow">145</span>/<span id="wkShow">4</span></div>
+  <div class="overs"><span id="oversShow">16.2</span> OVERS</div>
+  <div class="target">TARGET: <strong id="targetShow">181</strong></div>
+  <div class="last">LAST BALL: <span id="ballShow">4</span></div>
+  <div class="footer">LIVE MATCH UPDATES • SAQIB CRICINFO</div>
+</section>
+
+<section class="panel" id="editor">
+  <h2>Update match score</h2>
+  <div class="grid">
+    <div><label for="teamA">Team 1</label><input id="teamA" value="PAKISTAN" maxlength="18"></div>
+    <div><label for="teamB">Team 2</label><input id="teamB" value="BANGLADESH" maxlength="18"></div>
+    <div><label for="runs">Runs</label><input id="runs" type="number" min="0" max="999" value="145"></div>
+    <div><label for="wickets">Wickets</label><input id="wickets" type="number" min="0" max="10" value="4"></div>
+    <div><label for="overs">Overs (e.g. 16.2)</label><input id="overs" inputmode="decimal" value="16.2"></div>
+    <div><label for="target">Target</label><input id="target" type="number" min="0" max="999" value="181"></div>
+  </div>
+  <label style="margin-top:12px">Last ball</label>
+  <div class="ballrow" id="ballButtons">
+    <button type="button" data-ball="0">0</button><button type="button" data-ball="1">1</button>
+    <button type="button" data-ball="2">2</button><button type="button" data-ball="4" class="active">4</button>
+    <button type="button" data-ball="6">6</button><button type="button" data-ball="W">W</button>
+  </div>
+  <button class="primary" id="update">UPDATE SCOREBOARD</button>
+  <div class="actions">
+    <button class="secondary" id="display">Display mode</button>
+    <button class="secondary" id="fullscreen">Full screen</button>
+  </div>
+  <p class="note">Tip: Enter the new score and tap UPDATE SCOREBOARD. Display mode hides the editing panel so only the scoreboard remains visible. Tap the small “Edit” control shown in display mode to return to editing.</p>
+</section>
+<p class="note" id="saveNote">Your latest score is saved in this browser on this phone.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let lastBall='4';
+function render(){
+ const a=$('teamA').value.trim()||'TEAM 1', b=$('teamB').value.trim()||'TEAM 2';
+ $('teamAshow').textContent=a; $('teamBshow').textContent=b;
+ $('shortTeam').textContent=a.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'T1';
+ $('runsShow').textContent=$('runs').value||'0';
+ $('wkShow').textContent=$('wickets').value||'0';
+ $('oversShow').textContent=$('overs').value||'0.0';
+ $('targetShow').textContent=$('target').value||'—';
+ $('ballShow').textContent=lastBall;
+ try{localStorage.setItem('saqibScoreboard',JSON.stringify({a,b,r:$('runs').value,w:$('wickets').value,o:$('overs').value,t:$('target').value,ball:lastBall}));}catch(e){}
+}
+function setBall(v){lastBall=v;document.querySelectorAll('[data-ball]').forEach(b=>b.classList.toggle('active',b.dataset.ball===v));render()}
+document.querySelectorAll('[data-ball]').forEach(b=>b.addEventListener('click',()=>setBall(b.dataset.ball)));
+$('update').addEventListener('click',render);
+['teamA','teamB','runs','wickets','overs','target'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')render()}));
+$('display').addEventListener('click',()=>{document.body.classList.add('display-only');$('editor').classList.add('hidden');const edit=document.createElement('button');edit.id='editAgain';edit.textContent='EDIT';edit.style.cssText='position:fixed;right:12px;top:12px;z-index:5;background:#fff;color:#123d2b;padding:8px 12px';document.body.appendChild(edit);edit.onclick=()=>{document.body.classList.remove('display-only');$('editor').classList.remove('hidden');edit.remove()};});
+$('fullscreen').addEventListener('click',()=>{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});});
+try{const d=JSON.parse(localStorage.getItem('saqibScoreboard')||'null');if(d){$('teamA').value=d.a;$('teamB').value=d.b;$('runs').value=d.r;$('wickets').value=d.w;$('overs').value=d.o;$('target').value=d.t;lastBall=d.ball||'4';}}catch(e){}
+setBall(lastBall);render();
+</script>
+</body>
+</html>
